@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { Page } from '@/components/common/Page'
+import { UploadPage } from '@/components/documents/UploadPage'
 
 export const Route = createFileRoute('/upload/docx')({
-  staticData: { title: 'Upload docx' },
-  component: () => <Page>Upload docx coming soon.</Page>,
+  staticData: { title: 'Upload Word' },
+  component: () => <UploadPage type="docx" />,
 })
