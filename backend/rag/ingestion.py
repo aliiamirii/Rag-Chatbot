@@ -57,7 +57,7 @@ def ingest_file(
     filename: str,
     file_type: str,
     store: VectorStore | None = None,
-    embedder: Embedder = embed_texts,
+    embedder: Embedder | None = None,
     should_continue: Callable[[], bool] = lambda: True,
 ) -> IngestionResult:
     """Index one file. Idempotent: existing chunks for the document are replaced.
@@ -67,6 +67,7 @@ def ingest_file(
     on any failure.
     """
     store = store or get_store()
+    embedder = embedder or embed_texts
     pages = get_parser(file_type).parse(path)
     if not any(page.text.strip() for page in pages):
         raise IngestionError(NO_TEXT_MESSAGE)

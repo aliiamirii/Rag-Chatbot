@@ -34,11 +34,12 @@ def retrieve(
     top_k: int | None = None,
     max_distance: float | None = None,
     store: VectorStore | None = None,
-    embedder: Embedder = embed_texts,
+    embedder: Embedder | None = None,
 ) -> RetrievalResult:
     top_k = top_k or settings.TOP_K
     max_distance = settings.MAX_DISTANCE if max_distance is None else max_distance
     store = store or get_store()
+    embedder = embedder or embed_texts
 
     hits = store.query(embedder([query])[0], top_k)
     chunks = [

@@ -14,7 +14,7 @@ from rag.ingestion import (
     ingest_file,
 )
 from rag.retrieval import RetrievedChunk, retrieve
-from rag.tests.conftest import fake_embed
+from rag.tests.fakes import fake_embed
 from rag.vectorstore import VectorStore
 
 
