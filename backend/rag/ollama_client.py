@@ -51,8 +51,12 @@ def check_health() -> HealthReport:
 
     embed_ok = normalize_model_name(embed_model) in installed
     chat_ok = normalize_model_name(chat_model) in installed
-    missing = [f"`ollama pull {m}`" for m, ok in ((embed_model, embed_ok), (chat_model, chat_ok)) if not ok]
-    detail = "Ollama is ready." if not missing else "Missing models. Run " + " and ".join(missing) + "."
+    missing = [
+        f"`ollama pull {m}`" for m, ok in ((embed_model, embed_ok), (chat_model, chat_ok)) if not ok
+    ]
+    detail = (
+        "Ollama is ready." if not missing else "Missing models. Run " + " and ".join(missing) + "."
+    )
     return HealthReport(
         ollama_reachable=True,
         embed_model=embed_model,
