@@ -1,5 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({
-  component: () => <p className="p-6">RAG Chat</p>,
+  beforeLoad: () => {
+    throw redirect({ to: '/chat', replace: true })
+  },
 })

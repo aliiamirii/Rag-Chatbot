@@ -10,33 +10,92 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChatRouteImport } from './routes/chat'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as UploadDocxRouteImport } from './routes/upload.docx'
+import { Route as UploadPdfRouteImport } from './routes/upload.pdf'
+import { Route as UploadTextRouteImport } from './routes/upload.text'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadDocxRoute = UploadDocxRouteImport.update({
+  id: '/upload/docx',
+  path: '/upload/docx',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadPdfRoute = UploadPdfRouteImport.update({
+  id: '/upload/pdf',
+  path: '/upload/pdf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UploadTextRoute = UploadTextRouteImport.update({
+  id: '/upload/text',
+  path: '/upload/text',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chat': typeof ChatRoute
+  '/library': typeof LibraryRoute
+  '/upload/docx': typeof UploadDocxRoute
+  '/upload/pdf': typeof UploadPdfRoute
+  '/upload/text': typeof UploadTextRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/chat': typeof ChatRoute
+  '/library': typeof LibraryRoute
+  '/upload/docx': typeof UploadDocxRoute
+  '/upload/pdf': typeof UploadPdfRoute
+  '/upload/text': typeof UploadTextRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chat': typeof ChatRoute
+  '/library': typeof LibraryRoute
+  '/upload/docx': typeof UploadDocxRoute
+  '/upload/pdf': typeof UploadPdfRoute
+  '/upload/text': typeof UploadTextRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/chat' | '/library' | '/upload/docx' | '/upload/pdf' | '/upload/text'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    '/' | '/chat' | '/library' | '/upload/docx' | '/upload/pdf' | '/upload/text'
+  id:
+    | '__root__'
+    | '/'
+    | '/chat'
+    | '/library'
+    | '/upload/docx'
+    | '/upload/pdf'
+    | '/upload/text'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChatRoute: typeof ChatRoute
+  LibraryRoute: typeof LibraryRoute
+  UploadDocxRoute: typeof UploadDocxRoute
+  UploadPdfRoute: typeof UploadPdfRoute
+  UploadTextRoute: typeof UploadTextRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +107,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upload/docx': {
+      id: '/upload/docx'
+      path: '/upload/docx'
+      fullPath: '/upload/docx'
+      preLoaderRoute: typeof UploadDocxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upload/pdf': {
+      id: '/upload/pdf'
+      path: '/upload/pdf'
+      fullPath: '/upload/pdf'
+      preLoaderRoute: typeof UploadPdfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upload/text': {
+      id: '/upload/text'
+      path: '/upload/text'
+      fullPath: '/upload/text'
+      preLoaderRoute: typeof UploadTextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChatRoute: ChatRoute,
+  LibraryRoute: LibraryRoute,
+  UploadDocxRoute: UploadDocxRoute,
+  UploadPdfRoute: UploadPdfRoute,
+  UploadTextRoute: UploadTextRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
