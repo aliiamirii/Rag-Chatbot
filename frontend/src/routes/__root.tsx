@@ -27,9 +27,9 @@ function RootLayout() {
         <AppSidebar />
         <SidebarInset className="h-svh min-w-0 overflow-hidden">
           <Header />
-          <main id="main" className="flex min-h-0 flex-1 flex-col">
+          <div id="main" className="flex min-h-0 flex-1 flex-col">
             <Outlet />
-          </main>
+          </div>
         </SidebarInset>
       </SidebarProvider>
       <Toaster theme={resolvedTheme} richColors closeButton position="top-right" />

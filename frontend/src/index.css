@@ -128,3 +128,25 @@
     @apply font-sans;
     }
 }
+/* Markdown answers (no typography plugin needed). */
+@layer components {
+  .markdown {
+    @apply space-y-3 leading-relaxed break-words;
+  }
+  .markdown :where(h1, h2, h3, h4) {
+    @apply mt-4 font-semibold first:mt-0;
+  }
+  .markdown h1 { @apply text-lg; }
+  .markdown h2 { @apply text-base; }
+  .markdown :where(ul) { @apply list-disc space-y-1 pl-5; }
+  .markdown :where(ol) { @apply list-decimal space-y-1 pl-5; }
+  .markdown :where(a) { @apply font-medium text-primary underline underline-offset-4; }
+  .markdown :where(strong) { @apply font-semibold; }
+  .markdown :where(blockquote) { @apply border-l-2 pl-3 text-muted-foreground italic; }
+  .markdown :where(code) { @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]; }
+  .markdown :where(pre) { @apply overflow-x-auto rounded-md bg-muted p-3 text-xs; }
+  .markdown :where(pre code) { @apply bg-transparent p-0; }
+  .markdown :where(table) { @apply block w-full overflow-x-auto text-xs; }
+  .markdown :where(th, td) { @apply border px-2 py-1 text-left; }
+  .markdown :where(hr) { @apply my-4; }
+}

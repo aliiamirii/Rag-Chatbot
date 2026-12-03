@@ -4,6 +4,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { queryClient } from '@/lib/queryClient'
+import { ChatProvider } from '@/providers/ChatProvider'
 import { ThemeProvider } from '@/providers/ThemeProvider'
 import { routeTree } from './routeTree.gen'
 import './index.css'
@@ -32,7 +33,9 @@ createRoot(rootElement).render(
   <StrictMode>
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <ChatProvider>
+          <RouterProvider router={router} />
+        </ChatProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>,

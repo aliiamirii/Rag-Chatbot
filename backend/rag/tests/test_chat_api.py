@@ -40,7 +40,8 @@ def parse_sse(body: str) -> list[tuple[str, dict[str, Any]]]:
 
 
 def _post(client: APIClient, payload: dict[str, Any]) -> tuple[int, list[tuple[str, Any]]]:
-    response = client.post("/api/chat/", payload, format="json")
+    # Browsers send this Accept header; it must not trigger a 406.
+    response = client.post("/api/chat/", payload, format="json", HTTP_ACCEPT="text/event-stream")
     if response.status_code != 200:
         return response.status_code, [("json", response.json())]
     assert response["Content-Type"].startswith("text/event-stream")
