@@ -1,13 +1,45 @@
 from dataclasses import asdict
 
+from django.core.handlers.asgi import ASGIRequest
+from django.http import StreamingHttpResponse
+from rest_framework import serializers
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from rag.chat import answer_stream
 from rag.ollama_client import check_health
+from rag.sse import async_stream, sync_stream
 
 
 class HealthView(APIView):
     def get(self, request: Request) -> Response:
         report = check_health()
         return Response({**asdict(report), "ok": report.ok})
+
+
+class HistoryItemSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=["user", "assistant"])
+    content = serializers.CharField(allow_blank=True, trim_whitespace=False, max_length=20_000)
+
+
+class ChatRequestSerializer(serializers.Serializer):
+    message = serializers.CharField(max_length=4_000)
+    history = HistoryItemSerializer(many=True, required=False, default=list)
+
+
+class ChatView(APIView):
+    """POST {message, history} -> text/event-stream of token/sources/done/error events."""
+
+    def post(self, request: Request) -> StreamingHttpResponse:
+        payload = ChatRequestSerializer(data=request.data)
+        payload.is_valid(raise_exception=True)
+        events = answer_stream(payload.validated_data["message"], payload.validated_data["history"])
+
+        # Under ASGI Django must get an async iterator to stream; under WSGI a sync one.
+        is_asgi = isinstance(request._request, ASGIRequest)
+        body = async_stream(events) if is_asgi else sync_stream(events)
+        response = StreamingHttpResponse(body, content_type="text/event-stream; charset=utf-8")
+        response["Cache-Control"] = "no-cache"
+        response["X-Accel-Buffering"] = "no"  # disable buffering in nginx-like proxies
+        return response
