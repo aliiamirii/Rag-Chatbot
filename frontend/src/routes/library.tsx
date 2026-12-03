@@ -5,13 +5,18 @@ import { useMemo } from 'react'
 import { Page } from '@/components/common/Page'
 import { DocumentTable } from '@/components/documents/DocumentTable'
 import { EmptyLibrary, UploadLinks } from '@/components/documents/EmptyLibrary'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDocuments } from '@/hooks/useDocuments'
 import { FILE_TYPE_LIST, FILE_TYPES } from '@/lib/fileTypes'
 import type { FileType } from '@/types/api'
 
 type TypeFilter = FileType | 'all'
+
+const FILTERS: { value: TypeFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  ...FILE_TYPE_LIST.map((info) => ({ value: info.type, label: info.shortLabel })),
+]
 
 interface LibrarySearch {
   type?: FileType
@@ -61,24 +66,30 @@ function LibraryPage() {
       ) : (
         <>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Tabs
-              value={filter}
-              onValueChange={(value) =>
-                void navigate({
-                  search: (prev) => ({ ...prev, type: value === 'all' ? undefined : (value as FileType) }),
-                  replace: true,
-                })
-              }
+            <div
+              role="group"
+              aria-label="Filter by type"
+              className="inline-flex w-full rounded-lg bg-muted p-1 sm:w-auto"
             >
-              <TabsList aria-label="Filter by type" className="w-full sm:w-auto">
-                <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
-                {FILE_TYPE_LIST.map((info) => (
-                  <TabsTrigger key={info.type} value={info.type}>
-                    {info.shortLabel} ({counts[info.type]})
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+              {FILTERS.map(({ value, label }) => (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  aria-pressed={filter === value}
+                  onClick={() =>
+                    void navigate({
+                      search: (prev) => ({ ...prev, type: value === 'all' ? undefined : value }),
+                      replace: true,
+                    })
+                  }
+                  className="flex-1 text-foreground/75 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm sm:flex-none"
+                >
+                  {label} ({counts[value]})
+                </Button>
+              ))}
+            </div>
             <div className="relative sm:w-64">
               <Search
                 className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"

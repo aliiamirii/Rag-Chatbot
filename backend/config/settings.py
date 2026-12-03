@@ -144,6 +144,8 @@ MAX_DISTANCE = env_float("MAX_DISTANCE", 0.6)
 CHAT_TEMPERATURE = env_float("CHAT_TEMPERATURE", 0.1)
 CHAT_HISTORY_MESSAGES = env_int("CHAT_HISTORY_MESSAGES", 6)
 INGESTION_WORKERS = env_int("INGESTION_WORKERS", 2)
+EMBED_TIMEOUT = env_float("EMBED_TIMEOUT", 120.0)  # seconds per embedding request
+CHAT_TIMEOUT = env_float("CHAT_TIMEOUT", 300.0)  # seconds; includes model load time
 
 LOGGING = {
     "version": 1,

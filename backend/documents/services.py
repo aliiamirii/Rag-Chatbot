@@ -51,6 +51,14 @@ def schedule_ingestion(document_id: str) -> None:
 def _run_in_thread(document_id: str) -> None:
     try:
         run_ingestion(document_id)
+    except Exception:
+        # run_ingestion records failures itself; this only fires if even that failed
+        # (e.g. the database was unavailable). Never let a worker die silently.
+        logger.exception("Ingestion job for %s crashed", document_id)
+        try:
+            _set_failed(document_id, "Processing crashed unexpectedly. Check the server log.")
+        except Exception:
+            logger.exception("Could not mark %s as failed", document_id)
     finally:
         close_old_connections()
 

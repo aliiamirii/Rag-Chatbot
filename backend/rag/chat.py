@@ -100,12 +100,18 @@ def answer_stream(
             think=False,  # thinking models (e.g. gemma4) are much slower with reasoning on
             options={"temperature": settings.CHAT_TEMPERATURE},
         )
-        for part in stream:
-            if should_stop():
-                return
-            text = part.message.content or ""
-            if text:
-                yield ChatEvent("token", {"text": text})
+        try:
+            for part in stream:
+                if should_stop():
+                    return
+                text = part.message.content or ""
+                if text:
+                    yield ChatEvent("token", {"text": text})
+        finally:
+            # Closing the HTTP stream makes Ollama stop generating right away.
+            close = getattr(stream, "close", None)
+            if callable(close):
+                close()
         yield ChatEvent("sources", {"sources": build_sources(retrieval.chunks)})
         yield ChatEvent("done")
     except Exception as exc:  # noqa: BLE001 - surfaced to the client as an error event

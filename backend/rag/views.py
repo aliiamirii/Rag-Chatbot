@@ -1,3 +1,4 @@
+from collections.abc import Callable, Iterator
 from dataclasses import asdict
 
 from django.core.handlers.asgi import ASGIRequest
@@ -9,7 +10,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from rag.chat import answer_stream
+from rag.chat import ChatEvent, answer_stream
 from rag.ollama_client import check_health
 from rag.sse import async_stream, sync_stream
 
@@ -49,11 +50,15 @@ class ChatView(APIView):
     def post(self, request: Request) -> StreamingHttpResponse:
         payload = ChatRequestSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
-        events = answer_stream(payload.validated_data["message"], payload.validated_data["history"])
+        message = payload.validated_data["message"]
+        history = payload.validated_data["history"]
+
+        def make_events(should_stop: Callable[[], bool]) -> Iterator[ChatEvent]:
+            return answer_stream(message, history, should_stop=should_stop)
 
         # Under ASGI Django must get an async iterator to stream; under WSGI a sync one.
         is_asgi = isinstance(request._request, ASGIRequest)
-        body = async_stream(events) if is_asgi else sync_stream(events)
+        body = async_stream(make_events) if is_asgi else sync_stream(make_events)
         response = StreamingHttpResponse(body, content_type="text/event-stream; charset=utf-8")
         response["Cache-Control"] = "no-cache"
         response["X-Accel-Buffering"] = "no"  # disable buffering in nginx-like proxies

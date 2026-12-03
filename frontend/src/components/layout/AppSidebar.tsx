@@ -71,13 +71,13 @@ export function AppSidebar() {
   const { isMobile, setOpenMobile } = useSidebar()
   return (
     <Sidebar collapsible="icon">
+      <nav aria-label="Main" className="flex h-full min-h-0 flex-col">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link
                 to="/chat"
-                aria-label="RAG Chat home"
                 onClick={() => isMobile && setOpenMobile(false)}
               >
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -101,6 +101,7 @@ export function AppSidebar() {
           Runs fully on this machine via Ollama.
         </p>
       </SidebarFooter>
+      </nav>
       <SidebarRail />
     </Sidebar>
   )

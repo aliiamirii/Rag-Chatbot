@@ -9,7 +9,14 @@ from django.conf import settings
 
 @lru_cache(maxsize=1)
 def get_client() -> ollama.Client:
-    return ollama.Client(host=settings.OLLAMA_HOST, timeout=300)
+    """Client for chat: generous timeout, since a CPU may need a while to load the model."""
+    return ollama.Client(host=settings.OLLAMA_HOST, timeout=settings.CHAT_TIMEOUT)
+
+
+@lru_cache(maxsize=1)
+def get_embed_client() -> ollama.Client:
+    """Client for embeddings: bounded, so a stalled Ollama fails ingestion instead of hanging."""
+    return ollama.Client(host=settings.OLLAMA_HOST, timeout=settings.EMBED_TIMEOUT)
 
 
 def normalize_model_name(name: str) -> str:
@@ -35,7 +42,8 @@ def check_health() -> HealthReport:
     embed_model = settings.EMBED_MODEL
     chat_model = settings.CHAT_MODEL
     try:
-        installed = {normalize_model_name(m.model or "") for m in get_client().list().models}
+        client = ollama.Client(host=settings.OLLAMA_HOST, timeout=5)  # status must answer fast
+        installed = {normalize_model_name(m.model or "") for m in client.list().models}
     except Exception as exc:  # noqa: BLE001 - any failure means "unreachable"
         return HealthReport(
             ollama_reachable=False,
