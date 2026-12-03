@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "ignorePatterns": ["src/routeTree.gen.ts", "src/components/ui/**", "src/hooks/use-mobile.ts", "dist/**"],
+  "rules": {
+    "typescript/no-explicit-any": "error"
+  }
+}
